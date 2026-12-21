@@ -11,7 +11,7 @@ A 1B-parameter model needs substantial data, GPU memory, training time, and eval
 ## Install
 
 ```bash
-pip install torch tokenizers numpy
+pip install -r requirements.txt
 ```
 
 ## Collect licensed pretraining data
