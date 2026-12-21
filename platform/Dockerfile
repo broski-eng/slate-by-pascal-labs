@@ -22,7 +22,7 @@ RUN pnpm install --frozen-lockfile --prod
 # Lightweight dependencies for the packaged NumPy Slate runtime.
 RUN python3 -m pip install --no-cache-dir --break-system-packages \
       --index-url https://pypi.org/simple \
-      numpy>=2.0,<3 tokenizers==0.21.4
+      'numpy>=2.0,<3' tokenizers==0.21.4
 
 COPY . .
 
