@@ -19,11 +19,13 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile --prod
 
 # CPU-only dependencies for the packaged experimental Slate checkpoint.
+# Install ordinary dependencies from PyPI first; the PyTorch CPU index does not mirror them.
 RUN python3 -m pip install --no-cache-dir --break-system-packages \
+      --index-url https://pypi.org/simple \
+      filelock typing-extensions sympy networkx jinja2 fsspec setuptools tokenizers==0.21.4 \
+    && python3 -m pip install --no-cache-dir --break-system-packages --no-deps \
       --index-url https://download.pytorch.org/whl/cpu \
-      torch==2.6.0 \
-    && python3 -m pip install --no-cache-dir --break-system-packages \
-      tokenizers==0.21.4
+      torch==2.6.0
 
 COPY . .
 
