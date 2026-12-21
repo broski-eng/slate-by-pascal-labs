@@ -16,6 +16,8 @@ Open the managed Preview or `http://localhost:3000`. For local HTTP, set `COOKIE
 
 The API does not fabricate answers. Configure `SLATE_PROVIDER=native`, `SLATE_CHECKPOINT`, `SLATE_TOKENIZER`, and `SLATE_ROOT` for a real checkpoint. If these are missing, model status is `unavailable` and chat returns `slate_unavailable`. `SLATE_PROVIDER=demo` exists only for explicitly labelled UI development and is never reported as native Slate.
 
+The deployable project includes an experimental native artifact under `slate_runtime/`: a 4,977,664-parameter, 4-layer checkpoint trained for 120 CPU steps on the Slate/Pascal Labs source and documentation corpus, with a matching 7,155-token tokenizer. It is a real Slate checkpoint suitable for end-to-end hosting validation, not the planned 870M production model; expect weak, incoherent output until the larger training corpus and longer training run are completed.
+
 The first native bridge starts a Python worker per request and loads the checkpoint through Slate’s existing model code. This is intentionally simple and correctness-oriented; it is not a production throughput path. Add a persistent worker or vLLM adapter before public serving.
 
 ## Container deployment

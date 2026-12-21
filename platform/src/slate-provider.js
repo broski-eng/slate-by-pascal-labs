@@ -2,7 +2,7 @@ import {access} from 'node:fs/promises';
 import {spawn} from 'node:child_process';
 import path from 'node:path';
 
-const projectRoot = process.env.SLATE_ROOT || '/home/ubuntu/mycoder';
+const projectRoot = path.resolve(process.env.SLATE_ROOT || '/home/ubuntu/mycoder');
 const workerPath = process.env.SLATE_WORKER || path.join(process.cwd(), 'slate_worker.py');
 
 export class ProviderError extends Error {
@@ -41,6 +41,7 @@ export async function infer({messages, maxTokens, temperature, topK = 40}) {
   const payload = JSON.stringify({
     messages, max_new: maxTokens, temperature, top_k: topK,
     checkpoint: process.env.SLATE_CHECKPOINT, tokenizer: process.env.SLATE_TOKENIZER,
+    slate_root: projectRoot,
   });
   return new Promise((resolve, reject) => {
     const child = spawn(process.env.PYTHON_BIN || 'python3', [workerPath], {
