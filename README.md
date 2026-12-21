@@ -113,6 +113,17 @@ python chat.py
 
 The fine-tuner masks the user prompt in the loss, so the model is trained primarily to produce useful answers. Use many diverse, high-quality examples: debugging, explanations, tests, refactoring, safe refusals, and multi-turn conversations. Do not train on private or copyrighted data without permission.
 
+## Web research and citations
+
+Slate also includes a bounded research layer in [RESEARCH.md](RESEARCH.md). It uses a legitimate search provider, retrieves public pages with size and robots controls, caches search results separately from training data, deduplicates sources, and returns only citations that were actually retrieved. Configure `BRAVE_SEARCH_API_KEY` before using it:
+
+```bash
+python research.py --mode HIGH "What are the latest Python release changes?"
+python research.py --mode ULTRACODE --json "Compare current Python packaging recommendations"
+```
+
+This layer does not magically teach the current checkpoint tool calling. Structured tool-use fine-tuning and evaluation are still required before the model should autonomously invoke search.
+
 ## Next upgrades
 
 For better results, add deduplication, license filtering, document-level train/validation separation, packed examples, evaluation tests, instruction fine-tuning, and a code-execution/test gate. Never execute generated code without sandboxing it.
