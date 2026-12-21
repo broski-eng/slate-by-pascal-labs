@@ -25,6 +25,18 @@ python download_stack.py --language Python --max-files 100000 --max-bytes $((20 
 
 The Stack v2 contains source code under many original licenses. Keep the manifest, preserve attribution requirements, honor removal requests, and do not redistribute the downloaded corpus as if it were your own. The Stack v2 metadata is streamable, but bulk source content is stored in Software Heritage S3 and requires the agreement and AWS credentials described by the dataset maintainers.
 
+## Expand and version the tokenizer
+
+The tokenizer remains byte-level BPE, but now includes explicit conversation tokens and supports tested vocabulary sizes of 32K, 48K, and 64K. The default expanded choice is 48K. First prepare a deduplicated, provenance-preserving vocabulary corpus:
+
+```bash
+python prepare_vocab_corpus.py --src corpus --out data/vocab_corpus.jsonl
+python train_tokenizer.py --src data/vocab_corpus.jsonl --vocab-size 48000 --out code_tok_48k.json
+python test_tokenizer.py --tokenizer code_tok_48k.json
+```
+
+This writes a tokenizer metadata sidecar and a skip report. The special tokens are `<|system|>`, `<|user|>`, `<|assistant|>`, `<|tool|>`, `<|end|>`, `<|eot|>`, and `<unk>`.
+
 ## Prepare data
 
 Place licensed or public-domain source files under `corpus/`.
@@ -35,6 +47,8 @@ python prepare_data.py --src corpus --tokenizer code_tok.json --out data
 ```
 
 The preparation step writes `data/train.bin`, `data/val.bin`, and metadata containing the actual vocabulary size.
+
+Use [TOKENIZER_MIGRATION.md](TOKENIZER_MIGRATION.md) before replacing an existing tokenizer. A changed vocabulary cannot be paired with an old checkpoint; Slate now rejects such mismatches instead of loading them silently.
 
 ## Train
 
