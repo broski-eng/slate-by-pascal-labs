@@ -1,0 +1,88 @@
+# Slate by Pascal Labs
+
+A compact decoder-only code model based on a byte-level BPE tokenizer and a GPT-style transformer.
+
+This repository is the experimental training code for **Slate by Pascal Labs**.
+
+## Important reality check
+
+A 1B-parameter model needs substantial data, GPU memory, training time, and evaluation. This project is a strong educational and experimental foundation, not an instant replacement for frontier models. Start with a smaller configuration while testing.
+
+## Install
+
+```bash
+pip install torch tokenizers numpy
+```
+
+## Collect licensed pretraining data
+
+For a large starting corpus, use the controlled downloader for BigCode's **The Stack v2**. It filters for permissive files, skips vendor/generated files and obvious secrets, caps disk usage, and writes a provenance manifest. First accept the dataset terms on Hugging Face, obtain the required Software Heritage/Inria bulk-content agreement, configure AWS credentials, and authenticate with `huggingface-cli login`.
+
+```bash
+pip install datasets huggingface_hub boto3 'smart_open[s3]'
+python download_stack.py --language Python --max-files 100000 --max-bytes $((20 * 1024**3))
+```
+
+The Stack v2 contains source code under many original licenses. Keep the manifest, preserve attribution requirements, honor removal requests, and do not redistribute the downloaded corpus as if it were your own. The Stack v2 metadata is streamable, but bulk source content is stored in Software Heritage S3 and requires the agreement and AWS credentials described by the dataset maintainers.
+
+## Prepare data
+
+Place licensed or public-domain source files under `corpus/`.
+
+```bash
+python train_tokenizer.py --src corpus --out code_tok.json
+python prepare_data.py --src corpus --tokenizer code_tok.json --out data
+```
+
+The preparation step writes `data/train.bin`, `data/val.bin`, and metadata containing the actual vocabulary size.
+
+## Train
+
+Single GPU:
+
+```bash
+python train.py --micro-batch 1 --grad-accum 32
+```
+
+Multiple GPUs:
+
+```bash
+torchrun --standalone --nproc_per_node=8 train.py
+```
+
+Resume from a checkpoint:
+
+```bash
+torchrun --standalone --nproc_per_node=8 train.py --resume checkpoints/step_2000.pt
+```
+
+Use `--no-compile` if your PyTorch version or GPU does not support compilation.
+
+## Generate
+
+```bash
+python generate.py "def is_palindrome(text):\n"
+python generate.py --greedy --max-new 200 "def add(a, b):\n"
+```
+
+## Teach it to follow instructions
+
+Raw code pretraining teaches continuation, not conversation. Create a JSONL file with examples such as:
+
+```json
+{"instruction":"Explain this Python function", "input":"def add(a, b): return a + b", "output":"This function returns the sum of a and b."}
+```
+
+Then normalize and fine-tune:
+
+```bash
+python prepare_instruct.py examples.jsonl
+python finetune.py --checkpoint checkpoints/final.pt --steps 3000
+python chat.py
+```
+
+The fine-tuner masks the user prompt in the loss, so the model is trained primarily to produce useful answers. Use many diverse, high-quality examples: debugging, explanations, tests, refactoring, safe refusals, and multi-turn conversations. Do not train on private or copyrighted data without permission.
+
+## Next upgrades
+
+For better results, add deduplication, license filtering, document-level train/validation separation, packed examples, evaluation tests, instruction fine-tuning, and a code-execution/test gate. Never execute generated code without sandboxing it.
