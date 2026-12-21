@@ -22,7 +22,7 @@ def main():
     if not checkpoint.is_file(): raise SystemExit(f"missing checkpoint: {checkpoint}")
     if not tokenizer_path.is_file(): raise SystemExit(f"missing tokenizer: {tokenizer_path}")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    ckpt = torch.load(checkpoint, map_location=device)
+    ckpt = torch.load(checkpoint, map_location=device, weights_only=False)
     if not isinstance(ckpt, dict) or "model" not in ckpt:
         raise SystemExit("checkpoint must be a Slate checkpoint containing 'model' and 'config'")
     if "config" not in ckpt: raise SystemExit("checkpoint is missing architecture config")
