@@ -20,6 +20,7 @@ def main():
     ap.add_argument("--micro-batch", type=int, default=2)
     ap.add_argument("--grad-accum", type=int, default=16)
     ap.add_argument("--block-size", type=int, default=2048)
+    ap.add_argument("--config", default=None, help="JSON model config, e.g. configs/small.json")
     ap.add_argument("--save-every", type=int, default=2000)
     ap.add_argument("--resume", default=None)
     ap.add_argument("--no-compile", action="store_true")
@@ -37,8 +38,14 @@ def main():
     torch.manual_seed(1337 + rank)
     np.random.seed(1337 + rank)
 
-    metadata = json.loads(open(os.path.join(args.data, "metadata.json")).read())
-    cfg = Config(vocab_size=metadata["vocab_size"], block_size=args.block_size)
+    metadata_path = os.path.join(args.data, "metadata.json")
+    if not os.path.exists(metadata_path):
+        raise SystemExit(f"missing data metadata: {metadata_path}; run prepare_data.py first")
+    metadata = json.loads(open(metadata_path).read())
+    model_args = json.loads(open(args.config).read()) if args.config else {}
+    model_args["vocab_size"] = metadata["vocab_size"]
+    if not args.config: model_args["block_size"] = args.block_size
+    cfg = Config(**model_args)
     model = GPT(cfg).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, betas=(0.9, 0.95), weight_decay=0.1, fused=(device.type == "cuda"))
     start = 0
