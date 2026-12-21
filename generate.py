@@ -22,6 +22,8 @@ def main():
     model.load_state_dict(ckpt.get("model", ckpt), strict=True)
     model.eval()
     tok = Tokenizer.from_file(args.tokenizer)
+    if tok.get_vocab_size() != cfg.vocab_size:
+        raise SystemExit(f"tokenizer/checkpoint mismatch: tokenizer={tok.get_vocab_size()} checkpoint={cfg.vocab_size}")
     eot = tok.token_to_id("<eot>")
     ids = torch.tensor([tok.encode(args.prompt).ids], dtype=torch.long, device=device)
     with torch.inference_mode():
