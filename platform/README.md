@@ -18,11 +18,11 @@ The API does not fabricate answers. Configure `SLATE_PROVIDER=native`, `SLATE_CH
 
 The deployable project includes an experimental native artifact under `slate_runtime/`: a 4,977,664-parameter, 4-layer checkpoint trained for 120 CPU steps on the Slate/Pascal Labs source and documentation corpus, with a matching 7,155-token tokenizer. It is a real Slate checkpoint suitable for end-to-end hosting validation, not the planned 870M production model; expect weak, incoherent output until the larger training corpus and longer training run are completed.
 
-The first native bridge starts a Python worker per request and loads the checkpoint through Slate’s existing model code. This is intentionally simple and correctness-oriented; it is not a production throughput path. Add a persistent worker or vLLM adapter before public serving.
+The hosted native bridge starts a Python worker per request and loads the converted NumPy artifact through a low-memory implementation of Slate’s existing transformer architecture. This is intentionally simple and correctness-oriented; it is not a production throughput path. Add a persistent worker or optimized inference adapter before serving a larger checkpoint.
 
 ## Container deployment
 
-`Dockerfile` builds the API and console shell and listens on the injected `PORT` (default `3000`). The deployment readiness path is `GET /api/health`. Provide `DATABASE_URL`, `COOKIE_SECURE=true`, a fixed `APP_ORIGIN`, and the Slate paths through protected runtime configuration; never bake credentials, API keys, checkpoints, or tokenizers into the image.
+`Dockerfile` builds the API, console shell, and the experimental native Slate artifact, and listens on the injected `PORT` (default `3000`). The deployment readiness path is `GET /api/health`. Provide `DATABASE_URL`, `COOKIE_SECURE=true`, and a fixed `APP_ORIGIN`; credentials and API keys remain runtime-only.
 
 ```bash
 docker build -t pascal-labs-api .
@@ -33,7 +33,7 @@ docker run --rm -p 3000:3000 \
   pascal-labs-api
 ```
 
-The image does not include Slate weights, the original Slate repository, PyTorch, or the `tokenizers` package. Until those compatible artifacts and a persistent inference worker are supplied, the container correctly reports native Slate as unavailable rather than returning a fabricated answer. Review [`SECURITY.md`](SECURITY.md) and run migrations and isolated integration tests before any public deployment.
+The image includes only the converted experimental weights and the lightweight NumPy/tokenizer runtime; it does not include the original Slate repository or PyTorch. The full training checkpoint remains a local source artifact, while the container uses the Git-safe converted weights. Review [`SECURITY.md`](SECURITY.md) and run migrations and isolated integration tests before any public deployment.
 
 ## Routes
 

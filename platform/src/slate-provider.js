@@ -41,6 +41,7 @@ export async function infer({messages, maxTokens, temperature, topK = 40}) {
   const payload = JSON.stringify({
     messages, max_new: maxTokens, temperature, top_k: topK,
     checkpoint: process.env.SLATE_CHECKPOINT, tokenizer: process.env.SLATE_TOKENIZER,
+    config_path: process.env.SLATE_CONFIG || path.join(path.dirname(process.env.SLATE_CHECKPOINT || ''), 'config.json'),
     slate_root: projectRoot,
   });
   return new Promise((resolve, reject) => {
