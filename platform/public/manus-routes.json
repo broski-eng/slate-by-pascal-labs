@@ -1,1 +1,1 @@
-{"routes":[{"path":"/","title":"Pascal Labs Developer Console"}]}
+{"routes":[{"path":"/","title":"Pascal Labs Developer Console"},{"path":"/playground.html","title":"Pascal Labs API Playground"}]}

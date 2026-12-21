@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Pascal Labs Slate API playground." />
+  <title>Pascal Labs — API Playground</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="playground-page">
+  <main class="playground-shell">
+    <header class="playground-topbar">
+      <a class="playground-brand" href="/"><span class="brand-mark">/</span><span>PASCAL <em>LABS</em></span></a>
+      <a class="ghost" href="/">Developer console</a>
+    </header>
+
+    <section class="playground-hero">
+      <p class="eyebrow">SLATE API / LIVE REQUEST</p>
+      <h1>Call your hosted Slate model.</h1>
+      <p class="playground-lede">A small, secure browser playground for the Pascal Labs OpenAI-compatible API.</p>
+    </section>
+
+    <section class="playground-layout" aria-label="API playground">
+      <form id="api-form" class="panel playground-card">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">AUTHENTICATION</p>
+            <h2>Your API key</h2>
+          </div>
+          <span class="badge">IN MEMORY ONLY</span>
+        </div>
+        <p class="playground-note">Your key is used only for this request. This page does not save it to local storage, cookies, analytics, or the server.</p>
+        <label>Pascal API key<input id="api-key" type="password" autocomplete="off" placeholder="pascal_sk_…" required /></label>
+        <label>Prompt<textarea id="prompt" rows="8" required>Say hello and identify yourself as Slate.</textarea></label>
+        <div class="inline-fields">
+          <label>Max tokens<input id="max-tokens" type="number" min="1" max="2048" value="64" /></label>
+          <label>Temperature<input id="temperature" type="number" min="0" max="2" step="0.1" value="0.7" /></label>
+        </div>
+        <button id="send" class="primary" type="submit">Send to Slate</button>
+        <p id="form-error" class="error-text" role="alert"></p>
+      </form>
+
+      <section class="panel playground-card response-card">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">RESPONSE</p>
+            <h2 id="response-title">Waiting for a request</h2>
+          </div>
+          <span id="response-code" class="code-pill">—</span>
+        </div>
+        <pre id="response-text" class="response playground-response">Your Slate response will appear here.</pre>
+        <div id="response-meta" class="response-meta"></div>
+      </section>
+    </section>
+
+    <footer class="playground-footer">
+      <span>Native Slate responses are labeled <code>slate_native</code>.</span>
+      <a href="/docs/API.md">API documentation</a>
+    </footer>
+  </main>
+  <script type="module" src="/playground.js"></script>
+</body>
+</html>

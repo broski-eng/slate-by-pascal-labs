@@ -33,6 +33,10 @@ Optional settings include `SLATE_MODEL_ID` (default `slate`), `SLATE_TIMEOUT_MS`
 
 Register and sign in through the console. API keys use the form `pascal_sk_<secure random secret>`. The plaintext secret is returned once from `POST /api/keys`; only a SHA-256 digest and short prefix are stored. Revoke keys through `POST /api/keys/:id/revoke`.
 
+## Browser playground
+
+The public [API playground](https://pascalapi-mevviqiq.manus.space/playground.html) sends requests directly from your browser to the Pascal Labs API. Paste a `pascal_sk_...` key into the password field, enter a prompt, and choose the generation settings. The page keeps the key in JavaScript memory only for the active request: it does not save the key in local storage, session storage, cookies, URLs, analytics, or the Pascal Labs server. Clear the field after use and never paste a production key into an untrusted page.
+
 ## Website assistant
 
 The signed-in console includes a separate Pascal Labs assistant panel backed by the managed Manus AI model `gpt-6.3-astra`. The browser sends the conversation to the session-authenticated route below; the built-in runtime credential remains server-side and is never exposed to browser JavaScript.
@@ -49,7 +53,7 @@ The response includes `assistant`, `model`, `source: "manus_builtin"`, and reque
 ## Chat
 
 ```bash
-curl https://api.pascallabs.com/v1/chat/completions \
+curl https://pascalapi-mevviqiq.manus.space/v1/chat/completions \
   -H "Authorization: Bearer pascal_sk_YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{"model":"slate","messages":[{"role":"user","content":"Hello Slate"}],"temperature":0.7,"max_tokens":128}'
@@ -60,7 +64,7 @@ curl https://api.pascallabs.com/v1/chat/completions \
 The API is compatible with a small `fetch` wrapper, so no Pascal Labs-specific package is required for the first milestone:
 
 ```js
-const response = await fetch('https://api.pascallabs.com/v1/chat/completions', {
+const response = await fetch('https://pascalapi-mevviqiq.manus.space/v1/chat/completions', {
   method: 'POST',
   headers: {
     Authorization: `Bearer ${process.env.PASCAL_API_KEY}`,
@@ -93,7 +97,7 @@ payload = {
     "max_tokens": 128,
 }
 request = urllib.request.Request(
-    "https://api.pascallabs.com/v1/chat/completions",
+    "https://pascalapi-mevviqiq.manus.space/v1/chat/completions",
     data=json.dumps(payload).encode(),
     headers={
         "Authorization": f"Bearer {os.environ['PASCAL_API_KEY']}",
