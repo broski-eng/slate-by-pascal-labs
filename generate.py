@@ -25,7 +25,7 @@ def main():
     if args.max_new < 1: raise SystemExit("--max-new must be positive")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     try:
-        ckpt = torch.load(checkpoint_path, map_location=device)
+        ckpt = torch.load(checkpoint_path, map_location=device, weights_only=False)
     except Exception as exc:
         raise SystemExit(f"could not load checkpoint {checkpoint_path}: {exc}")
     if not isinstance(ckpt, dict) or "model" not in ckpt:
