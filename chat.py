@@ -16,6 +16,8 @@ def main():
     model = GPT(cfg).to(device)
     model.load_state_dict(ckpt["model"]); model.eval()
     tok = Tokenizer.from_file(args.tokenizer)
+    if tok.get_vocab_size() != cfg.vocab_size:
+        raise SystemExit(f"tokenizer/checkpoint mismatch: tokenizer={tok.get_vocab_size()} checkpoint={cfg.vocab_size}")
     history = "<|system|>\nYou are a helpful coding assistant. Be accurate, concise, and explain uncertainty.\n"
     print("MyCoder chat. Type /exit to quit.")
     while True:
