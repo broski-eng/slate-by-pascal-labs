@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Pascal Labs developer console for Slate." />
+  <title>Pascal Labs — Developer Console</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="auth-view" class="auth-shell">
+    <div class="auth-brand"><span class="brand-mark">/</span><span>PASCAL <em>LABS</em></span></div>
+    <div class="auth-card">
+      <p class="eyebrow">SLATE DEVELOPER PLATFORM</p>
+      <h1 id="auth-title">Build on Slate.</h1>
+      <p id="auth-copy" class="muted">Create a developer account to issue keys and test the Pascal Labs API.</p>
+      <form id="auth-form">
+        <label id="name-field" class="hidden">Display name<input id="display-name" autocomplete="name" /></label>
+        <label>Email<input id="email" type="email" autocomplete="email" required /></label>
+        <label>Password<input id="password" type="password" autocomplete="current-password" minlength="12" required /></label>
+        <button class="primary" type="submit" id="auth-submit">Sign in</button>
+      </form>
+      <p id="auth-error" class="error-text"></p>
+      <button id="auth-toggle" class="text-button" type="button">Need an account? Register</button>
+    </div>
+  </div>
+
+  <div id="app-view" class="app-shell hidden">
+    <aside class="rail">
+      <div class="rail-brand"><span class="brand-mark">/</span><span>PASCAL<br><em>LABS</em></span></div>
+      <nav>
+        <button class="nav-item active" data-section="overview">Overview</button>
+        <button class="nav-item" data-section="keys">API keys</button>
+        <button class="nav-item" data-section="playground">Playground</button>
+        <button class="nav-item" data-section="docs">Documentation</button>
+        <button class="nav-item" data-section="account">Account</button>
+      </nav>
+      <div class="rail-footer"><span class="status-dot"></span><span id="provider-rail">Checking provider</span></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div><p class="eyebrow">PASCAL LABS / SLATE</p><h1 id="page-title">Overview</h1></div><div class="top-actions"><span id="user-name" class="muted"></span><button id="logout" class="ghost">Log out</button></div></header>
+      <div id="flash" class="flash hidden"></div>
+
+      <section id="section-overview" class="section active">
+        <div class="status-banner"><div><p class="eyebrow">MODEL STATUS</p><h2 id="provider-status">Checking Slate provider…</h2><p id="provider-reason" class="muted"></p></div><span id="provider-badge" class="badge">CHECKING</span></div>
+        <div class="metric-grid"><article class="metric"><span>Requests</span><strong id="metric-requests">—</strong><small>All time</small></article><article class="metric"><span>Total tokens</span><strong id="metric-tokens">—</strong><small>Recorded usage</small></article><article class="metric"><span>Active keys</span><strong id="metric-keys">—</strong><small>Not revoked</small></article><article class="metric"><span>Errors</span><strong id="metric-errors">—</strong><small>Provider and request errors</small></article></div>
+        <div class="panel"><div class="panel-heading"><div><p class="eyebrow">RECENT ACTIVITY</p><h2>Requests that actually happened</h2></div><button class="ghost" data-section-link="playground">Open playground</button></div><div id="recent-activity" class="activity-list"><p class="muted">No activity yet.</p></div></div>
+      </section>
+
+      <section id="section-keys" class="section"><div class="section-heading"><div><p class="eyebrow">AUTHENTICATION</p><h2>API keys</h2><p class="muted">Secrets are shown once, hashed at rest, and revoked immediately when you choose.</p></div><button class="primary" id="new-key">Create key</button></div><div id="key-secret" class="secret-box hidden"><div><p class="eyebrow">COPY NOW</p><code id="new-secret"></code><p class="muted">This is the only time the full key will be displayed.</p></div><button class="ghost" id="copy-secret">Copy</button></div><div id="keys-list" class="key-list"></div></section>
+
+      <section id="section-playground" class="section"><div class="section-heading"><div><p class="eyebrow">LIVE REQUEST</p><h2>Playground</h2><p class="muted">Requests use your authenticated account session. Native Slate must be configured on the server.</p></div><span id="playground-model" class="code-pill">slate</span></div><div class="playground-grid"><div class="panel form-panel"><label>System instruction<textarea id="system-prompt" rows="3" placeholder="You are Slate, a careful coding assistant."></textarea></label><label>User prompt<textarea id="user-prompt" rows="8" placeholder="Ask Slate something…"></textarea></label><div class="inline-fields"><label>Temperature<input id="temperature" type="number" step="0.1" min="0" max="2" value="0.7" /></label><label>Max tokens<input id="max-tokens" type="number" min="1" max="2048" value="256" /></label></div><button id="send-playground" class="primary">Send to Slate</button><p id="playground-error" class="error-text"></p></div><div class="panel response-panel"><div class="panel-heading"><div><p class="eyebrow">RESPONSE</p><h2 id="response-source">Waiting for a request</h2></div><span id="response-time" class="muted"></span></div><pre id="playground-response" class="response"><span class="muted">Your response will appear here.</span></pre><div id="response-meta" class="response-meta"></div></div></div></section>
+
+      <section id="section-docs" class="section"><div class="section-heading"><div><p class="eyebrow">REFERENCE</p><h2>Documentation</h2><p class="muted">The first Pascal Labs API surface is intentionally small and honest.</p></div></div><div class="docs-grid"><article class="panel doc-card"><p class="eyebrow">AUTHENTICATION</p><h3>Bearer API keys</h3><pre>Authorization: Bearer pascal_sk_YOUR_KEY</pre><p>Keys are created in the console and never shown again after creation. Use a separate key per application and revoke it immediately if exposed.</p></article><article class="panel doc-card"><p class="eyebrow">CHAT</p><h3>POST /v1/chat/completions</h3><pre>curl $PASCAL_API/v1/chat/completions \\
+  -H "Authorization: Bearer pascal_sk_YOUR_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"model":"slate","messages":[{"role":"user","content":"Hello Slate"}]}'</pre><p>Supported parameters are model, messages, temperature, max_tokens, and stream. Embeddings and tool calling are not exposed until Slate has real implementations.</p></article><article class="panel doc-card"><p class="eyebrow">STREAMING</p><h3>Server-Sent Events</h3><pre>"stream": true</pre><p>The current native CLI provider returns one buffered completion inside an SSE envelope. The response header identifies this as <code>X-Pascal-Stream-Mode: buffered</code>; token-by-token streaming requires a future persistent provider.</p></article><article class="panel doc-card"><p class="eyebrow">ERRORS</p><h3>Truthful failure states</h3><p>Errors use an OpenAI-style <code>{error:{message,type,code}}</code> shape. A missing checkpoint returns <code>slate_unavailable</code> rather than a fabricated answer. Request IDs are returned in <code>X-Request-ID</code>.</p></article><article class="panel doc-card"><p class="eyebrow">LIMITS</p><h3>Configurable protection</h3><p>Per-key and per-account request-per-minute, request-per-day, and token-per-day limits are stored or configured server-side. Rate-limit responses include standard limit, remaining, reset, and retry headers.</p></article><article class="panel doc-card"><p class="eyebrow">NOT YET AVAILABLE</p><h3>Embeddings, tools, billing</h3><p>These are deliberately absent from the active API until they have real implementations and tests. This console does not collect payment information.</p></article></div></section>
+
+      <section id="section-account" class="section"><div class="section-heading"><div><p class="eyebrow">IDENTITY</p><h2>Account and security</h2></div></div><div class="panel account-panel"><div><span class="eyebrow">SIGNED IN AS</span><h3 id="account-email">—</h3><p id="account-role" class="muted">—</p></div><div><span class="eyebrow">SESSION</span><p class="muted">HTTP-only session cookie. API keys remain separate and can be revoked independently.</p></div></div></section>
+    </main>
+  </div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

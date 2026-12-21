@@ -4,6 +4,10 @@ A compact decoder-only code model based on a byte-level BPE tokenizer and a GPT-
 
 This repository is the experimental training code for **Slate by Pascal Labs**.
 
+## Pascal Labs developer platform
+
+The secure API, developer console, account/key management, usage tracking, deployment recipe, and public-source company strategy are available in [`platform/`](platform/README.md). The platform preserves this repository's Slate model architecture and refuses to claim native inference when a compatible checkpoint or tokenizer is unavailable.
+
 ## Important reality check
 
 A 1B-parameter model needs substantial data, GPU memory, training time, and evaluation. This project is a strong educational and experimental foundation, not an instant replacement for frontier models. Start with a smaller configuration while testing.

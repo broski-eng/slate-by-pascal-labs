@@ -1,0 +1,14 @@
+flowchart LR
+  B[Developer browser console] -->|HTTP-only session| API[Pascal Labs Express API]
+  C[curl or SDK] -->|Bearer pascal_sk key| API
+  API --> AUTH[Accounts and sessions]
+  API --> KEYS[Hashed API keys]
+  API --> USAGE[Usage and rate limits]
+  API --> MODELS[Model registry/status]
+  API --> PROVIDER[SlateProvider adapter]
+  AUTH --> DB[(Managed MySQL)]
+  KEYS --> DB
+  USAGE --> DB
+  PROVIDER --> WORKER[Python JSON worker]
+  WORKER --> CKPT[Slate checkpoint + tokenizer]
+  PROVIDER -. future adapter .-> VLLM[vLLM or optimized backend]

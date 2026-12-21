@@ -1,0 +1,52 @@
+# Pascal Labs API and Developer Console
+
+A secure first developer platform around Slate by Pascal Labs. It includes account registration/login, hashed and revocable `pascal_sk_...` API keys, usage tracking, configurable limits, a dark console, OpenAI-compatible chat routes, and a real Slate native-provider boundary.
+
+## Start
+
+```bash
+pnpm install
+pnpm migrate
+pnpm dev
+```
+
+Open the managed Preview or `http://localhost:3000`. For local HTTP, set `COOKIE_SECURE=false`.
+
+## Native Slate inference
+
+The API does not fabricate answers. Configure `SLATE_PROVIDER=native`, `SLATE_CHECKPOINT`, `SLATE_TOKENIZER`, and `SLATE_ROOT` for a real checkpoint. If these are missing, model status is `unavailable` and chat returns `slate_unavailable`. `SLATE_PROVIDER=demo` exists only for explicitly labelled UI development and is never reported as native Slate.
+
+The first native bridge starts a Python worker per request and loads the checkpoint through Slate’s existing model code. This is intentionally simple and correctness-oriented; it is not a production throughput path. Add a persistent worker or vLLM adapter before public serving.
+
+## Container deployment
+
+`Dockerfile` builds the API and console shell and listens on the injected `PORT` (default `3000`). The deployment readiness path is `GET /api/health`. Provide `DATABASE_URL`, `COOKIE_SECURE=true`, a fixed `APP_ORIGIN`, and the Slate paths through protected runtime configuration; never bake credentials, API keys, checkpoints, or tokenizers into the image.
+
+```bash
+docker build -t pascal-labs-api .
+docker run --rm -p 3000:3000 \
+  -e DATABASE_URL="$DATABASE_URL" \
+  -e COOKIE_SECURE=true \
+  -e APP_ORIGIN=https://console.example.com \
+  pascal-labs-api
+```
+
+The image does not include Slate weights, the original Slate repository, PyTorch, or the `tokenizers` package. Until those compatible artifacts and a persistent inference worker are supplied, the container correctly reports native Slate as unavailable rather than returning a fabricated answer. Review [`SECURITY.md`](SECURITY.md) and run migrations and isolated integration tests before any public deployment.
+
+## Routes
+
+- `/api/auth/register`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`
+- `/api/keys`, `/api/keys/:id/revoke`
+- `/api/models`, `/api/usage`, `/api/health`
+- `/v1/models`, `/v1/models/:model_id`, `/v1/usage`
+- `/v1/chat/completions`
+
+See [`docs/API.md`](docs/API.md), [`SECURITY.md`](SECURITY.md), and [`api-architecture.mmd`](api-architecture.mmd).
+
+## Testing
+
+```bash
+pnpm test
+```
+
+Database migrations and full HTTP/database tests must run through an isolated test environment. The managed database is shared by development and publication; do not use it for destructive test data.
