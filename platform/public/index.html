@@ -38,8 +38,13 @@
       <div class="rail-footer"><span class="status-dot"></span><span id="provider-rail">Checking provider</span></div>
     </aside>
     <main class="main">
-      <header class="topbar"><div><p class="eyebrow">PASCAL LABS / SLATE</p><h1 id="page-title">Overview</h1></div><div class="top-actions"><span id="user-name" class="muted"></span><button id="logout" class="ghost">Log out</button></div></header>
+      <header class="topbar"><div><p class="eyebrow">PASCAL LABS / SLATE</p><h1 id="page-title">Overview</h1></div><div class="top-actions"><span id="user-name" class="muted"></span><button id="assistant-toggle" class="ghost" type="button">Ask assistant</button><button id="logout" class="ghost">Log out</button></div></header>
       <div id="flash" class="flash hidden"></div>
+      <aside id="assistant-panel" class="assistant-panel hidden" aria-label="Pascal Labs AI assistant">
+        <div class="assistant-heading"><div><p class="eyebrow">BUILT-IN MANUS AI</p><h2>Pascal assistant</h2><p class="muted">Ask about this console, the API, or Slate.</p></div><button id="assistant-close" class="icon-button" type="button" aria-label="Close assistant">×</button></div>
+        <div id="assistant-messages" class="assistant-messages"><div class="assistant-message assistant"><span class="message-label">Assistant</span><p>I can help you navigate Pascal Labs, understand the API, and interpret the current Slate provider status.</p></div></div>
+        <form id="assistant-form" class="assistant-form"><textarea id="assistant-input" rows="3" maxlength="12000" placeholder="Ask a question…" required></textarea><div class="assistant-form-footer"><span id="assistant-status" class="muted">Powered by gpt-6.3-astra</span><button id="assistant-send" class="primary" type="submit">Send</button></div><p id="assistant-error" class="error-text"></p></form>
+      </aside>
 
       <section id="section-overview" class="section active">
         <div class="status-banner"><div><p class="eyebrow">MODEL STATUS</p><h2 id="provider-status">Checking Slate provider…</h2><p id="provider-reason" class="muted"></p></div><span id="provider-badge" class="badge">CHECKING</span></div>

@@ -9,6 +9,7 @@ import {query} from './src/db.js';
 import {bearerToken, clearSessionCookie, createApiKey, digest, hashPassword, id, normalizeEmail, requestId, safeDigestEqual, safeLog, sessionToken, setSessionCookie, verifyPassword} from './src/security.js';
 import {enforceLimits} from './src/rate-limit.js';
 import {infer, ProviderError, providerStatus} from './src/slate-provider.js';
+import {askManusAssistant, assistantModel} from './src/manus-ai.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -166,6 +167,15 @@ app.post('/api/keys/:id/revoke', requireSession, async (req, res) => {
 app.get('/api/models', requireSession, async (req, res) => res.json({data: [modelRecord(await providerStatus())]}));
 app.get('/api/usage', requireSession, async (req, res) => {
   try { const [summary] = await query('SELECT COUNT(*) AS requests, COALESCE(SUM(input_tokens),0) AS input_tokens, COALESCE(SUM(output_tokens),0) AS output_tokens, COALESCE(SUM(total_tokens),0) AS total_tokens, COALESCE(SUM(request_status != \'success\'),0) AS errors FROM usage_events WHERE account_id=?', [req.identity.account.id]); const [recent] = await query('SELECT request_id,model_id,request_at,input_tokens,output_tokens,total_tokens,request_status,latency_ms,error_code FROM usage_events WHERE account_id=? ORDER BY request_at DESC LIMIT 20', [req.identity.account.id]); res.json({summary: summary[0], recent}); } catch { sendError(res, 503, 'database_unavailable', 'Usage storage is temporarily unavailable.'); }
+});
+app.post('/api/assistant/chat', requireSession, async (req, res) => {
+  try {
+    const result = await askManusAssistant(req.body?.messages);
+    res.json({assistant: result.content, model: assistantModel(), source: result.source, request_id: req.requestId, upstream_request_id: result.request_id});
+  } catch (error) {
+    safeLog('assistant_error', {request_id: req.requestId, code: error.code || 'manus_ai_request_failed'});
+    sendError(res, error.status || 502, error.code || 'manus_ai_request_failed', error.message || 'The assistant could not respond.');
+  }
 });
 
 app.get('/v1/models', requireApiKey, async (req, res) => res.json({object: 'list', data: [modelRecord(await providerStatus())]}));

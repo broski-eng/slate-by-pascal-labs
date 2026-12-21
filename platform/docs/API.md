@@ -33,6 +33,19 @@ Optional settings include `SLATE_MODEL_ID` (default `slate`), `SLATE_TIMEOUT_MS`
 
 Register and sign in through the console. API keys use the form `pascal_sk_<secure random secret>`. The plaintext secret is returned once from `POST /api/keys`; only a SHA-256 digest and short prefix are stored. Revoke keys through `POST /api/keys/:id/revoke`.
 
+## Website assistant
+
+The signed-in console includes a separate Pascal Labs assistant panel backed by the managed Manus AI model `gpt-6.3-astra`. The browser sends the conversation to the session-authenticated route below; the built-in runtime credential remains server-side and is never exposed to browser JavaScript.
+
+```http
+POST /api/assistant/chat
+Content-Type: application/json
+
+{"messages":[{"role":"user","content":"How do I create an API key?"}]}
+```
+
+The response includes `assistant`, `model`, `source: "manus_builtin"`, and request IDs. The assistant is not native Slate inference and does not change Slate API usage events. If the Manus runtime is unavailable, the route returns a structured error rather than a fabricated response.
+
 ## Chat
 
 ```bash

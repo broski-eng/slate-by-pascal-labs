@@ -1,6 +1,6 @@
 # Pascal Labs API and Developer Console
 
-A secure first developer platform around Slate by Pascal Labs. It includes account registration/login, hashed and revocable `pascal_sk_...` API keys, usage tracking, configurable limits, a dark console, OpenAI-compatible chat routes, and a real Slate native-provider boundary.
+A secure first developer platform around Slate by Pascal Labs. It includes account registration/login, hashed and revocable `pascal_sk_...` API keys, usage tracking, configurable limits, a dark console, an authenticated built-in Manus AI assistant using `gpt-6.3-astra`, OpenAI-compatible chat routes, and a real Slate native-provider boundary.
 
 ## Start
 
@@ -38,6 +38,7 @@ The image does not include Slate weights, the original Slate repository, PyTorch
 - `/api/auth/register`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`
 - `/api/keys`, `/api/keys/:id/revoke`
 - `/api/models`, `/api/usage`, `/api/health`
+- `/api/assistant/chat` (signed-in console assistant; built-in Manus AI)
 - `/v1/models`, `/v1/models/:model_id`, `/v1/usage`
 - `/v1/chat/completions`
 
