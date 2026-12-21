@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+corpus/
+data/
+checkpoints/
+*.bin
+*.pt
+*.zip
+.env
+.DS_Store
