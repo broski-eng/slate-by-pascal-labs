@@ -15,10 +15,12 @@ def main():
     args = ap.parse_args()
     if not 0 < args.val_ratio < 1: raise SystemExit("--val-ratio must be between 0 and 1")
     tok = Tokenizer.from_file(str(args.tokenizer))
-    required = ["<eot>", "<|system|>", "<|user|>", "<|assistant|>", "<|tool|>", "<|end|>"]
+    required = ["<|system|>", "<|user|>", "<|assistant|>", "<|tool|>", "<|end|>"]
     missing = [x for x in required if tok.token_to_id(x) is None]
     if missing: raise SystemExit(f"tokenizer is missing special tokens: {missing}")
     eot = tok.token_to_id("<|eot|>")
+    if eot is None: eot = tok.token_to_id("<eot>")
+    if eot is None: raise SystemExit("tokenizer is missing <|eot|> (or legacy <eot>)")
     files = sorted(args.src.rglob("*"))
     files = [p for p in files if p.is_file() and p.suffix.lower() in {".py", ".js", ".ts", ".tsx", ".jsx", ".c", ".h", ".cpp", ".hpp", ".rs", ".java", ".go", ".md", ".txt", ".json", ".yaml", ".yml", ".sql", ".sh"}]
     if not files: raise SystemExit(f"no supported source files found under {args.src}")
