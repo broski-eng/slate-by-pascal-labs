@@ -52,6 +52,12 @@ Use [TOKENIZER_MIGRATION.md](TOKENIZER_MIGRATION.md) before replacing an existin
 
 ## Train
 
+For limited hardware, use the checked-in small configuration. It uses 4 layers, 4 heads, 256 hidden dimensions, and a 256-token context window. It is for pipeline testing, not competitive quality:
+
+```bash
+python train.py --config configs/small.json --data data --out checkpoints-small --steps 20 --micro-batch 1 --grad-accum 1 --no-compile
+```
+
 Single GPU:
 
 ```bash
@@ -74,10 +80,20 @@ Use `--no-compile` if your PyTorch version or GPU does not support compilation.
 
 ## Generate
 
+Validate loading before generating:
+
 ```bash
-python generate.py "def is_palindrome(text):\n"
-python generate.py --greedy --max-new 200 "def add(a, b):\n"
+python validate_inference.py --checkpoint checkpoints-small/final.pt --tokenizer code_tok_48k.json
 ```
+
+Then run actual inference:
+
+```bash
+python generate.py --checkpoint checkpoints-small/final.pt --tokenizer code_tok_48k.json "def is_palindrome(text):\n"
+python generate.py --greedy --max-new 200 --checkpoint checkpoints-small/final.pt --tokenizer code_tok_48k.json "def add(a, b):\n"
+```
+
+Validation levels are distinct: Python compilation checks syntax only; `validate_inference.py` checks dependency availability, checkpoint architecture, state-dict loading, and tokenizer vocabulary compatibility; `generate.py` is the actual inference test and requires a trained checkpoint and tokenizer.
 
 ## Teach it to follow instructions
 
