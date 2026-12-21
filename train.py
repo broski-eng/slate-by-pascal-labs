@@ -46,6 +46,7 @@ def main():
     model_args["vocab_size"] = metadata["vocab_size"]
     if not args.config: model_args["block_size"] = args.block_size
     cfg = Config(**model_args)
+    sequence_length = cfg.block_size
     model = GPT(cfg).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, betas=(0.9, 0.95), weight_decay=0.1, fused=(device.type == "cuda"))
     start = 0
@@ -62,9 +63,11 @@ def main():
     arrays = {split: np.memmap(os.path.join(args.data, f"{split}.bin"), dtype=np.uint32, mode="r") for split in ("train", "val")}
     def batch(split):
         data = arrays[split]
-        ix = np.random.randint(0, len(data) - args.block_size - 1, args.micro_batch)
-        x = torch.tensor(np.stack([data[i:i+args.block_size] for i in ix]), dtype=torch.long, device=device)
-        y = torch.tensor(np.stack([data[i+1:i+1+args.block_size] for i in ix]), dtype=torch.long, device=device)
+        if len(data) <= sequence_length + 1:
+            raise SystemExit(f"{split} shard has {len(data)} tokens; need more than {sequence_length + 1}")
+        ix = np.random.randint(0, len(data) - sequence_length - 1, args.micro_batch)
+        x = torch.tensor(np.stack([data[i:i+sequence_length] for i in ix]), dtype=torch.long, device=device)
+        y = torch.tensor(np.stack([data[i+1:i+1+sequence_length] for i in ix]), dtype=torch.long, device=device)
         return x, y
 
     os.makedirs(args.out, exist_ok=True) if rank == 0 else None
