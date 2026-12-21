@@ -30,7 +30,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--steps", type=int, default=2)
     parser.add_argument("--max-data-tokens", type=int, default=8192)
     parser.add_argument("--block-size", type=int, default=128)
-    parser.add_argument("--vocab-size", type=int, default=1024)
+    parser.add_argument("--vocab-size", type=int, default=48000)
     return parser.parse_args()
 
 
