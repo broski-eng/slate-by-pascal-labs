@@ -23,7 +23,7 @@ def main():
     examples = [json.loads(line)["text"] for line in args.data.read_text(encoding="utf-8").splitlines() if line.strip()]
     if not examples: raise SystemExit("instruction dataset is empty")
 
-    ckpt = torch.load(args.checkpoint, map_location=device)
+    ckpt = torch.load(args.checkpoint, map_location=device, weights_only=False)
     cfg = Config(**ckpt.get("config", {})) if isinstance(ckpt, dict) else Config(vocab_size=tok.get_vocab_size())
     model = GPT(cfg).to(device)
     model.load_state_dict(ckpt.get("model", ckpt), strict=True)
