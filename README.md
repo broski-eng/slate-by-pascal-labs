@@ -78,6 +78,10 @@ torchrun --standalone --nproc_per_node=8 train.py --resume checkpoints/step_2000
 
 Use `--no-compile` if your PyTorch version or GPU does not support compilation.
 
+Training now writes an atomic `latest.pt` recovery checkpoint every 50 steps by default, numbered checkpoints every 500 steps, preserves Python/NumPy/PyTorch/CUDA RNG states, and reports validation loss periodically. Resume with `--resume checkpoints/latest.pt`. Compiled and DDP-wrapped models are unwrapped before saving, so checkpoints load into ordinary inference models.
+
+DDP replicates the full model on every GPU; it does not combine four 24 GB cards into one 96 GB memory pool. For the approximately 0.87B-parameter model, use a sharded strategy such as FSDP/ZeRO or GPUs with enough memory per replica. The current trainer's DDP mode is intended for replicated small-model experiments and must not be mistaken for model sharding.
+
 ## Generate
 
 Validate loading before generating:
